@@ -76,6 +76,8 @@ export interface OrderReturn {
 /** Customer order detail as returned by GET /orders/:id. */
 export interface OrderDetail extends OrderMoneySnapshot {
   id: string;
+  /** Running number shown to people as BEL-0000001. */
+  orderNumber?: number;
   status: OrderStatus;
   /** 'pickup' = the customer collects it from the shop. Missing = home delivery. */
   fulfilment?: FulfilmentMethod;
@@ -96,9 +98,24 @@ export interface OrderDetail extends OrderMoneySnapshot {
 
 export type Tone = 'ok' | 'info' | 'warn' | 'bad' | 'muted';
 
-/** "Order #1A2B3C4D" style short id. */
-export function shortOrderId(id: string): string {
+/** Shop-facing running number: 1 -> "BEL-0000001". */
+export function formatOrderNumber(n: number): string {
+  return `BEL-${String(n).padStart(7, '0')}`;
+}
+
+/**
+ * What a person sees as the order number: "BEL-0000001". Falls back to the first 8 characters of the id
+ * only for data that has no running number (it should not happen once every order has one).
+ */
+export function shortOrderId(id: string, orderNumber?: number | null): string {
+  if (typeof orderNumber === 'number' && orderNumber > 0) return formatOrderNumber(orderNumber);
   return id.slice(0, 8).toUpperCase();
+}
+
+/** True when the search text looks like an order number ("BEL-0000012", "bel12", "12"); returns the number. */
+export function parseOrderNumber(text: string): number | null {
+  const m = /^\s*(?:bel[\s-]*)?0*(\d{1,9})\s*$/i.exec(text);
+  return m ? Number(m[1]) : null;
 }
 
 /** Status wording for a self pickup order: nothing is shipped, so "Packed" is "Ready for pickup". */

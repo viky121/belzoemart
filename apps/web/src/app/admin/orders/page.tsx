@@ -7,6 +7,7 @@ import { formatInr } from '@/lib/catalogue-api';
 import {
   formatPickupSlot,
   orderStatusLabel,
+  shortOrderId,
   orderStatusView,
   paymentMethodLabel,
   paymentProviderLabel,
@@ -18,6 +19,7 @@ import { canCreateShipment, nextStep, ORDERS_LIST_KEY, pendingAction } from '@/l
 
 interface AdminOrder {
   id: string;
+  orderNumber?: number;
   status: string;
   grandTotal: number;
   createdAt: string;
@@ -136,7 +138,7 @@ export default function AdminOrdersPage() {
     const step = nextStep(o.status, o.fulfilment);
     if (!step) return;
     await adminFetch(`/admin/orders/${o.id}/status`, { method: 'PATCH', body: { status: step.next } });
-    setMsg(`Order ${o.id.slice(0, 8)} → ${orderStatusLabel(step.next, o.fulfilment).toLowerCase()}`);
+    setMsg(`Order ${shortOrderId(o.id, o.orderNumber)} → ${orderStatusLabel(step.next, o.fulfilment).toLowerCase()}`);
     void load();
   }
 
@@ -145,7 +147,7 @@ export default function AdminOrdersPage() {
     setBusyId(o.id);
     try {
       await adminFetch(`/admin/orders/${o.id}/confirm`, { method: 'POST' });
-      setMsg(`Order #${o.id.slice(0, 8).toUpperCase()} confirmed`);
+      setMsg(`Order ${shortOrderId(o.id, o.orderNumber)} confirmed`);
       void load();
     } catch (e) {
       setMsg(`Could not confirm the order: ${e instanceof Error ? e.message : String(e)}`);
@@ -155,7 +157,7 @@ export default function AdminOrdersPage() {
   }
   async function createShipment(o: AdminOrder) {
     await adminFetch(`/admin/orders/${o.id}/shipment`, { method: 'POST' });
-    setMsg(`Shipment created for ${o.id.slice(0, 8)}`);
+    setMsg(`Shipment created for ${shortOrderId(o.id, o.orderNumber)}`);
     void load();
   }
 
@@ -166,7 +168,7 @@ export default function AdminOrdersPage() {
       const res = await adminFetch<{ url: string; number: string }>(`/admin/orders/${o.id}/invoice/regenerate`, {
         method: 'POST',
       });
-      setMsg(`Invoice ${res.number} updated for #${o.id.slice(0, 8).toUpperCase()}`);
+      setMsg(`Invoice ${res.number} updated for ${shortOrderId(o.id, o.orderNumber)}`);
       void load();
     } catch (e) {
       setMsg(`Could not update invoice: ${e instanceof Error ? e.message : String(e)}`);
@@ -270,7 +272,7 @@ export default function AdminOrdersPage() {
                       <td>
                         <input
                           type="checkbox"
-                          aria-label={`Select order ${o.id.slice(0, 8)}`}
+                          aria-label={`Select order ${shortOrderId(o.id, o.orderNumber)}`}
                           checked={selected.includes(o.id)}
                           onChange={(e) => setSelected((cur) => (e.target.checked ? [...cur, o.id] : cur.filter((x) => x !== o.id)))}
                           data-testid={`select-${o.id}`}
@@ -279,7 +281,7 @@ export default function AdminOrdersPage() {
                       <td>
                         <div className="aol-cell">
                           <Link href={`/admin/orders/${o.id}`} className="aol-id" data-testid={`order-link-${o.id}`}>
-                            #{o.id.slice(0, 8).toUpperCase()}
+                            {shortOrderId(o.id, o.orderNumber)}
                           </Link>
                           {o.isTest && <span className="admin-status admin-status--warn">Test</span>}
                           {o.fulfilment === 'pickup' && (

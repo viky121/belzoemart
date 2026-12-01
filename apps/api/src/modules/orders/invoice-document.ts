@@ -4,6 +4,7 @@ import {
   formatPickupSlot,
   gstStateCode,
   isGstInclusiveSnapshot,
+  shortOrderId,
 } from '@belzo/shared';
 
 /**
@@ -138,6 +139,8 @@ export interface InvoicePayment {
 
 export interface InvoiceOrder {
   id: string;
+  /** Running number shown as BEL-0000001 (older callers may omit it). */
+  orderNumber?: number | null;
   createdAt: Date;
   couponCode?: string | null;
   subtotal: number;
@@ -561,7 +564,7 @@ export function buildInvoiceDocument(input: BuildInvoiceInput): InvoiceDocument 
     amountPaid,
     balanceDue: Math.max(0, order.grandTotal - amountPaid),
     verifyUrl: base ? `${base}/orders/${order.id}` : null,
-    orderNo: order.id.slice(0, 8).toUpperCase(),
+    orderNo: shortOrderId(order.id, order.orderNumber),
     orderId: order.id,
     orderDate: DATE_FMT.format(order.createdAt),
     paymentMethod: pay.method,

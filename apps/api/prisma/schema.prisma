@@ -505,6 +505,8 @@ model CouponRedemption {
 
 model Order {
   id              String           @id @default(uuid())
+  /// Shop-facing running number (BEL-0000001, BEL-0000002, ...). The uuid `id` stays the technical key.
+  orderNumber     Int              @unique @default(autoincrement())
   customerId      String
   addressId       String
   status          OrderStatus      @default(pending)

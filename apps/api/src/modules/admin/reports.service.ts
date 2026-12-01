@@ -342,6 +342,7 @@ export class ReportsService {
         where,
         select: {
           id: true,
+          orderNumber: true,
           customerId: true,
           status: true,
           createdAt: true,
@@ -396,7 +397,7 @@ export class ReportsService {
       rows: found.map((o) => {
         const p = o.payments[0];
         return {
-          order: shortOrderId(o.id),
+          order: shortOrderId(o.id, o.orderNumber),
           date: istStamp(o.createdAt),
           customer: names.get(o.customerId) ?? '',
           status: o.status,

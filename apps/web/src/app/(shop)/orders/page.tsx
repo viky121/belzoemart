@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { formatInr } from '@/lib/catalogue-api';
 import { placeholderImage, isUsableImageUrl } from '@/lib/category-theme';
-import { orderStatusView, paymentStatusView, pickPayment, type PaymentLike } from '@belzo/shared';
+import { orderStatusView, paymentStatusView, pickPayment, shortOrderId, type PaymentLike } from '@belzo/shared';
 
 interface OrderItem {
   title: string;
@@ -17,6 +17,7 @@ interface OrderItem {
 }
 interface OrderSummary {
   id: string;
+  orderNumber?: number;
   status: string;
   /** 'pickup' = collected from the shop. */
   fulfilment?: 'delivery' | 'pickup';
@@ -153,7 +154,7 @@ export default function OrdersPage() {
                   />
                 </div>
                 <div className="ord-row__info">
-                  <span className="ord-row__id">Order ID: #{o.id.slice(0, 8).toUpperCase()}</span>
+                  <span className="ord-row__id">Order ID: {shortOrderId(o.id, o.orderNumber)}</span>
                   <span className="ord-row__meta">Placed on {placed}</span>
                   <span className="ord-row__meta">
                     {o.itemCount} item{o.itemCount !== 1 ? 's' : ''} · {formatInr(o.grandTotal)}

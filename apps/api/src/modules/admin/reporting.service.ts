@@ -145,6 +145,7 @@ export class ReportingService {
   async payments() {
     const rows = await this.prisma.payment.findMany({
       where: { order: { isTest: false } },
+      include: { order: { select: { orderNumber: true } } },
       orderBy: { createdAt: 'desc' },
       take: 300,
     });
@@ -154,6 +155,7 @@ export class ReportingService {
       items: rows.map((p) => ({
         id: p.id,
         orderId: p.orderId,
+        orderNumber: p.order?.orderNumber ?? null,
         provider: p.provider,
         method: p.method,
         amount: p.amount,

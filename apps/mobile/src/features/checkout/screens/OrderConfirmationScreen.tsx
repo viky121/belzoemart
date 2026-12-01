@@ -40,7 +40,7 @@ function copyFor(view: OrderResultView, notice: string | undefined, order: Confi
       icon: 'alert-circle-outline',
       tone: theme.colors.danger,
       title: 'Something went wrong',
-      body: order ? `We couldn't complete this order. Please contact support with order #${shortOrderId(order.id)}.` : "We couldn't complete this order. Please contact support.",
+      body: order ? `We couldn't complete this order. Please contact support with order ${shortOrderId(order.id, order.orderNumber)}.` : "We couldn't complete this order. Please contact support.",
     };
   }
   const total = order ? ` — ${formatInr(order.grandTotal)}` : '';

@@ -61,7 +61,7 @@ describe('NotificationWorker (A5)', () => {
     expect(notifications.send).toHaveBeenCalledWith({
       customerId: 'c1',
       type: 'order.confirmed',
-      data: { orderId: 'o1' },
+      data: { orderId: 'o1', orderRef: 'O1' },
       locale: 'hi',
       contact: { email: 'a@x.in', phone: undefined },
     });

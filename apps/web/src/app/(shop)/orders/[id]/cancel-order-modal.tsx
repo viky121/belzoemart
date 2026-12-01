@@ -152,7 +152,7 @@ export function CancelOrderModal({ order, onClose, onDone }: CancelOrderModalPro
           <dl className="od-summary">
             <div>
               <dt>Order</dt>
-              <dd>#{shortOrderId(order.id)}</dd>
+              <dd>{shortOrderId(order.id, order.orderNumber)}</dd>
             </div>
             <div>
               <dt>Items</dt>

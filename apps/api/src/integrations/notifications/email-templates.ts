@@ -1,4 +1,4 @@
-import { formatMoney, paise } from '@belzo/shared';
+import { formatMoney, paise, shortOrderId } from '@belzo/shared';
 
 /**
  * Customer-facing transactional email templates (pure functions, no I/O).
@@ -20,6 +20,8 @@ export interface MailOrderItem {
 
 export interface MailOrder {
   id: string;
+  /** Running number shown as BEL-0000001. */
+  orderNumber?: number | null;
   items: MailOrderItem[];
   subtotal: number;
   discount: number;
@@ -48,9 +50,9 @@ export function esc(v: unknown): string {
 
 const inr = (p: number) => esc(formatMoney(paise(p)));
 
-/** Short, human order reference, same as on the invoice ("#1A2B3C4D"). */
-export function orderRef(orderId: string): string {
-  return `#${orderId.slice(0, 8).toUpperCase()}`;
+/** The order reference people see, same as on the invoice ("BEL-0000001"). */
+export function orderRef(orderId: string, orderNumber?: number | null): string {
+  return shortOrderId(orderId, orderNumber);
 }
 
 function baseUrl(): string {
@@ -153,7 +155,7 @@ export function orderConfirmedEmail(input: {
   /** Self pickup order: shows the pickup time instead of a delivery address. */
   pickup?: { slot: string | null };
 }): RenderedEmail {
-  const ref = orderRef(input.order.id);
+  const ref = orderRef(input.order.id, input.order.orderNumber);
   const body = `<p>Hi ${esc(firstName(input.name))},</p>
 <p>Thank you for your order. We have received it and are getting it ready. Your tax invoice will follow in a separate email.</p>
 <p style="margin:16px 0 4px"><strong>Order ${esc(ref)}</strong></p>
@@ -166,12 +168,13 @@ ${button('View order', orderUrl(input.order.id))}`;
 export function orderShippedEmail(input: {
   name?: string | null;
   orderId: string;
+  orderNumber?: number | null;
   courier?: string | null;
   awb?: string | null;
   trackingUrl?: string | null;
   estimatedDelivery?: Date | null;
 }): RenderedEmail {
-  const ref = orderRef(input.orderId);
+  const ref = orderRef(input.orderId, input.orderNumber);
   const eta = input.estimatedDelivery
     ? new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(
         input.estimatedDelivery,
@@ -190,16 +193,16 @@ ${button('Track your order', track)}`;
   return { subject: `Your order ${ref} has shipped - ${STORE_NAME}`, html: layout('Your order is on its way', body) };
 }
 
-export function orderReadyForPickupEmail(input: { name?: string | null; orderId: string; slot?: string | null }): RenderedEmail {
-  const ref = orderRef(input.orderId);
+export function orderReadyForPickupEmail(input: { name?: string | null; orderId: string; orderNumber?: number | null; slot?: string | null }): RenderedEmail {
+  const ref = orderRef(input.orderId, input.orderNumber);
   const body = `<p>Hi ${esc(firstName(input.name))},</p>
 <p>Your order <strong>${esc(ref)}</strong> is packed and ready for pickup at the shop${input.slot ? `, as planned for ${esc(input.slot)}` : ''}.</p>
 <p>The shop address and timings are on your order page.</p>
 ${button('View order', orderUrl(input.orderId))}`;
   return { subject: `Your order ${ref} is ready for pickup - ${STORE_NAME}`, html: layout('Your order is ready for pickup', body) };
 }
-export function orderDeliveredEmail(input: { name?: string | null; orderId: string; pickup?: boolean }): RenderedEmail {
-  const ref = orderRef(input.orderId);
+export function orderDeliveredEmail(input: { name?: string | null; orderId: string; orderNumber?: number | null; pickup?: boolean }): RenderedEmail {
+  const ref = orderRef(input.orderId, input.orderNumber);
   const body = `<p>Hi ${esc(firstName(input.name))},</p>
 <p>Your order <strong>${esc(ref)}</strong> has been ${input.pickup ? 'picked up' : 'delivered'}. We hope you enjoy it.</p>
 <p>You can view the order, download your invoice or share a review from your account.</p>
@@ -210,9 +213,10 @@ ${button('View order', orderUrl(input.orderId))}`;
 export function invoiceEmail(input: {
   name?: string | null;
   orderId: string;
+  orderNumber?: number | null;
   invoiceNumber: string;
 }): RenderedEmail {
-  const ref = orderRef(input.orderId);
+  const ref = orderRef(input.orderId, input.orderNumber);
   const body = `<p>Hi ${esc(firstName(input.name))},</p>
 <p>Your GST tax invoice <strong>${esc(input.invoiceNumber)}</strong> for order <strong>${esc(ref)}</strong> is attached to this email as a PDF.</p>
 <p>You can also download it any time from your order page.</p>
@@ -279,7 +283,7 @@ const itemCount = (o: AdminAlertOrder) => o.items.reduce((n, i) => n + i.quantit
 
 /** A new order to prepare (Cash on Delivery / pay at shop placed, or paid online). */
 export function adminNewOrderEmail(o: AdminAlertOrder): RenderedEmail {
-  const ref = orderRef(o.id);
+  const ref = orderRef(o.id, o.orderNumber);
   const n = itemCount(o);
   const body = `<p style="margin:0 0 12px">A new order was placed on ${esc(STORE_NAME)}.</p>
 ${factsTable([
@@ -296,7 +300,7 @@ ${button('Open the order', adminOrderUrl(o.id))}`;
 
 /** A customer's online payment did not go through (the order is still open, they can pay again). */
 export function adminPaymentFailedEmail(o: AdminAlertOrder): RenderedEmail {
-  const ref = orderRef(o.id);
+  const ref = orderRef(o.id, o.orderNumber);
   const body = `<p style="margin:0 0 12px">The customer's online payment for this order did not go through. The order is <strong>not confirmed</strong>: they can still pay again. If it stays unpaid it is cancelled automatically about 30 minutes after it was placed, and the stock goes back.</p>
 ${factsTable([
   ['Order', `<strong>${esc(ref)}</strong>`],
@@ -317,7 +321,7 @@ export function adminOrderCancelledEmail(
   o: AdminAlertOrder,
   info: { by?: string | null; reason?: string | null; refund?: string | null },
 ): RenderedEmail {
-  const ref = orderRef(o.id);
+  const ref = orderRef(o.id, o.orderNumber);
   const by = CANCELLED_BY[info.by ?? ''] ?? '';
   const body = `<p style="margin:0 0 12px">This order was cancelled${by ? ` by ${esc(by)}` : ''}. Do not pack or send it. Its stock has been put back.</p>
 ${factsTable([

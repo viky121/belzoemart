@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { orderStatusView, type PaymentLike } from '@belzo/shared';
+import { orderStatusView, shortOrderId, type PaymentLike } from '@belzo/shared';
 import { useAuth } from '@/lib/auth-context';
 import { loginHref } from '@/lib/auth-redirect';
 import { formatInr } from '@/lib/catalogue-api';
@@ -22,6 +22,7 @@ interface Profile {
 }
 interface OrderSummary {
   id: string;
+  orderNumber?: number;
   status: string;
   payments?: PaymentLike[];
   fulfilment?: 'delivery' | 'pickup';
@@ -149,7 +150,7 @@ export default function AccountPage() {
               {recent.map((o) => (
                 <li key={o.id}>
                   <Link href={`/orders/${o.id}`}>
-                    <span className="acct-orders__id">#{o.id.slice(0, 8).toUpperCase()}</span>
+                    <span className="acct-orders__id">{shortOrderId(o.id, o.orderNumber)}</span>
                     <span className="acct-orders__meta">
                       {o.itemCount} item{o.itemCount !== 1 ? 's' : ''} · {formatInr(o.grandTotal)}
                     </span>

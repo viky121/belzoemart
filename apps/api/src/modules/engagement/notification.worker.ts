@@ -12,7 +12,7 @@ import {
   welcomeEmail,
   type RenderedEmail,
 } from '../../integrations/notifications/email-templates';
-import { formatPickupSlot } from '@belzo/shared';
+import { formatPickupSlot, shortOrderId } from '@belzo/shared';
 import { NotificationService } from './notification.service';
 
 interface OrderJob {
@@ -97,7 +97,7 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
         await this.notifications.send({
           customerId: order.customerId,
           type,
-          data: { orderId },
+          data: { orderId, orderRef: shortOrderId(order.id, order.orderNumber) },
           locale: customer?.locale ?? 'en',
           contact: { email: customer?.email ?? undefined, phone: customer?.phone ?? undefined },
           email: customer?.email ? await this.buildOrderEmail(type, order, customer.name) : undefined,
@@ -119,6 +119,7 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
     type: OrderEventType,
     order: {
       id: string;
+      orderNumber: number;
       addressId: string;
       fulfilment: 'delivery' | 'pickup';
       pickupSlotStart: Date | null;
@@ -136,7 +137,7 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
       const pickup = order.fulfilment === 'pickup';
       const slot = formatPickupSlot(order.pickupSlotStart, order.pickupSlotEnd);
       if (type === 'order.ready_for_pickup') {
-        return orderReadyForPickupEmail({ name: customerName, orderId: order.id, slot });
+        return orderReadyForPickupEmail({ name: customerName, orderId: order.id, orderNumber: order.orderNumber, slot });
       }
       if (type === 'order.confirmed') {
         if (pickup) return orderConfirmedEmail({ name: customerName, order, address: null, pickup: { slot } });
@@ -151,6 +152,7 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
         return orderShippedEmail({
           name: customerName,
           orderId: order.id,
+          orderNumber: order.orderNumber,
           courier: shipment?.courier,
           awb: shipment?.awb,
           trackingUrl: shipment?.trackingUrl,
@@ -158,7 +160,7 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
         });
       }
       if (type === 'order.delivered') {
-        return orderDeliveredEmail({ name: customerName, orderId: order.id, pickup });
+        return orderDeliveredEmail({ name: customerName, orderId: order.id, orderNumber: order.orderNumber, pickup });
       }
     } catch (err) {
       this.logger.warn({ err, orderId: order.id }, 'Could not build the rich order email, sending the plain one');

@@ -6,6 +6,7 @@ import { adminFetch } from '@/lib/admin-api';
 import { useAdminData } from './use-admin-page';
 import { SalesChart } from './sales-chart';
 import { formatInr } from '@/lib/catalogue-api';
+import { shortOrderId } from '@belzo/shared';
 
 interface Dashboard {
   totalRevenue: number;
@@ -17,6 +18,7 @@ interface Dashboard {
 }
 interface AdminOrder {
   id: string;
+  orderNumber?: number;
   status: string;
   grandTotal: number;
   createdAt: string;
@@ -104,7 +106,7 @@ export default function AdminDashboardPage() {
                 <tbody>
                   {orders.map((o) => (
                     <tr key={o.id}>
-                      <td><strong>#{o.id.slice(0, 8).toUpperCase()}</strong></td>
+                      <td><strong>{shortOrderId(o.id, o.orderNumber)}</strong></td>
                       <td><span className={`admin-status ${STATUS_CLASS[o.status] ?? ''}`}>{o.status.replace(/_/g, ' ')}</span></td>
                       <td>{formatInr(o.grandTotal)}</td>
                       <td>{new Date(o.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</td>

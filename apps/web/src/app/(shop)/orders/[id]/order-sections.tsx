@@ -60,8 +60,8 @@ export function OrderHeader({ order }: { order: OrderDetail }) {
     <header className="od-card od-head">
       <div className="od-head__main">
         <div className="od-head__title">
-          <h1>Order #{shortOrderId(order.id)}</h1>
-          <CopyButton value={order.id} label="Copy full order ID" />
+          <h1>Order {shortOrderId(order.id, order.orderNumber)}</h1>
+          <CopyButton value={shortOrderId(order.id, order.orderNumber)} label="Copy order number" />
         </div>
         <p className="od-head__meta">Placed on {formatDateTime(order.createdAt) ?? '—'}</p>
         <p className="od-head__meta">

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { adminFetch } from '@/lib/admin-api';
 import { formatInr } from '@/lib/catalogue-api';
+import { shortOrderId } from '@belzo/shared';
 
 interface ReturnRow {
   id: string;
@@ -10,7 +11,7 @@ interface ReturnRow {
   status: string;
   resolution: string | null;
   createdAt: string;
-  order: { id: string; grandTotal: number; status: string } | null;
+  order: { id: string; orderNumber?: number; grandTotal: number; status: string } | null;
 }
 
 const STATUS_CLASS: Record<string, string> = {
@@ -80,7 +81,7 @@ export default function AdminReturnsPage() {
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td><strong>#{r.id.slice(0, 8).toUpperCase()}</strong></td>
-                  <td>{r.order ? `#${r.order.id.slice(0, 8).toUpperCase()}` : '—'}</td>
+                  <td>{r.order ? shortOrderId(r.order.id, r.order.orderNumber) : '—'}</td>
                   <td>{r.reason}</td>
                   <td>{r.resolution ?? '—'}</td>
                   <td>{r.order ? formatInr(r.order.grandTotal) : '—'}</td>

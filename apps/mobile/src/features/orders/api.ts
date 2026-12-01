@@ -13,6 +13,8 @@ export interface OrderSummaryItem {
 }
 
 export interface OrderSummary {
+  /** Running number shown as BEL-0000001. */
+  orderNumber?: number;
   id: string;
   status: string;
   /** 'pickup' = collected from the shop. Missing on older API versions = home delivery. */

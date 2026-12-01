@@ -175,7 +175,7 @@ export class ReturnService {
       orderBy: { createdAt: 'desc' },
       include: {
         items: true,
-        order: { select: { id: true, grandTotal: true, status: true } },
+        order: { select: { id: true, orderNumber: true, grandTotal: true, status: true } },
       },
     });
   }

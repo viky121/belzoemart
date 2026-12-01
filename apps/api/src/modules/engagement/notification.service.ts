@@ -39,6 +39,8 @@ export class NotificationService {
 
   private render(type: NotificationType, data: Record<string, string>, locale: string): RenderedTemplate {
     const hi = locale === 'hi';
+    // The order number people know (BEL-0000001); older queued jobs only carry the technical id.
+    if (data.orderRef) data = { ...data, orderId: data.orderRef };
     switch (type) {
       case 'order.confirmed':
         return { title: hi ? 'ऑर्डर पुष्ट' : 'Order confirmed', body: hi ? `आपका ऑर्डर ${data.orderId} पुष्ट हो गया।` : `Your order ${data.orderId} is confirmed.` };

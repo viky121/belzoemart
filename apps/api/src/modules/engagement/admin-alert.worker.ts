@@ -103,6 +103,7 @@ export class AdminAlertWorker implements OnModuleInit, OnModuleDestroy {
     const payView = paymentStatusView({ orderStatus: order.status, fulfilment: order.fulfilment, payment: pay });
     const data: AdminAlertOrder = {
       id: order.id,
+      orderNumber: order.orderNumber,
       createdAt: order.createdAt,
       items: order.items.map((i) => ({ title: i.title, quantity: i.quantity, unitPrice: i.unitPrice })),
       subtotal: order.subtotal,

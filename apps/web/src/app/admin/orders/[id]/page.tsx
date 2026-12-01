@@ -14,6 +14,7 @@ import {
   pickPayment,
   shopAddressLine,
   type PickupInfo,
+  shortOrderId,
 } from '@belzo/shared';
 import { fetchPickupInfo } from '@/lib/pickup-api';
 import { nextStep, ordersListHref, pendingAction, pickupHint } from '@/lib/admin-order-actions';
@@ -94,6 +95,7 @@ interface AdminReturn {
 }
 interface AdminOrderDetail {
   id: string;
+  orderNumber?: number;
   isTest?: boolean;
   status: string;
   fulfilment?: 'delivery' | 'pickup';
@@ -241,7 +243,7 @@ export default function AdminOrderDetailPage() {
 
       <div className="admin-card__head">
         <div>
-          <h1 style={{ margin: 0 }}>Order #{order.id.slice(0, 8).toUpperCase()}</h1>
+          <h1 style={{ margin: 0 }}>Order {shortOrderId(order.id, order.orderNumber)}</h1>
           <p className="admin-subtitle" style={{ margin: '4px 0 0' }}>Placed on {fmtDate(order.createdAt)}</p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

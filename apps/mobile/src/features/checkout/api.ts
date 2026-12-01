@@ -4,6 +4,7 @@ import { apiRequest } from '@/api/client';
 import type { CheckoutPreviewResult, PlaceOrderResult } from '@/api/types';
 
 export interface ConfirmationOrder {
+  orderNumber?: number;
   id: string;
   status: string;
   grandTotal: number;

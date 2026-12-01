@@ -110,11 +110,11 @@ export function OrdersListScreen({ navigation }: RootScreenProps<'Orders'>) {
               style={styles.card}
               onPress={() => navigation.navigate('OrderDetail', { id: o.id })}
               accessibilityRole="button"
-              accessibilityLabel={`Order ${shortOrderId(o.id)}, ${statusText}, ${formatInr(o.grandTotal)}`}
+              accessibilityLabel={`Order ${shortOrderId(o.id, o.orderNumber)}, ${statusText}, ${formatInr(o.grandTotal)}`}
             >
               <View style={styles.topRow}>
                 <View style={styles.idCol}>
-                  <Text style={styles.id}>Order #{shortOrderId(o.id)}</Text>
+                  <Text style={styles.id}>Order {shortOrderId(o.id, o.orderNumber)}</Text>
                   <Text style={styles.meta}>{formatDate(o.createdAt)}</Text>
                 </View>
                 <OrderStatusBadge status={o.status} fulfilment={o.fulfilment} payments={o.payments} />

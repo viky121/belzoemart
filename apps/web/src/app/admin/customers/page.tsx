@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { adminFetch } from '@/lib/admin-api';
 import { formatInr } from '@/lib/catalogue-api';
+import { shortOrderId } from '@belzo/shared';
 
 interface Report {
   totalCustomers: number;
@@ -38,6 +39,7 @@ interface Address {
 }
 interface OrderBrief {
   id: string;
+  orderNumber?: number;
   status: string;
   grandTotal: number;
   createdAt: string;
@@ -195,7 +197,7 @@ export default function AdminCustomersPage() {
                                   <tbody>
                                     {detail.orders.map((o) => (
                                       <tr key={o.id}>
-                                        <td>#{o.id.slice(0, 8)}</td>
+                                        <td>{shortOrderId(o.id, o.orderNumber)}</td>
                                         <td><span className={`status-badge status-badge--${o.status}`}>{o.status}</span></td>
                                         <td>{formatInr(o.grandTotal)}</td>
                                         <td className="admin-muted">{fmtDate(o.createdAt)}</td>

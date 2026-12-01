@@ -88,7 +88,7 @@ export class AdminCustomerService {
         where: { customerId: id },
         orderBy: { createdAt: 'desc' },
         take: 10,
-        select: { id: true, status: true, grandTotal: true, createdAt: true },
+        select: { id: true, orderNumber: true, status: true, grandTotal: true, createdAt: true },
       }),
     ]);
     return { ...c, addresses, orders };

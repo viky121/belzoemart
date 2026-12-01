@@ -4,6 +4,7 @@ import {
   canCustomerCancel,
   canSystemCancel,
   canTransition,
+  parseOrderNumber,
   reconcileTracking,
   type OrderStatus,
 } from '@belzo/shared';
@@ -235,6 +236,7 @@ export class OrderService {
     );
     return orders.map((o) => ({
       id: o.id,
+      orderNumber: o.orderNumber,
       status: o.status,
       fulfilment: o.fulfilment,
       grandTotal: o.grandTotal,
@@ -271,7 +273,15 @@ export class OrderService {
     const test = query.test ?? 'hide';
     const where = {
       ...(query.status ? { status: query.status } : {}),
-      ...(q ? { id: { contains: q, mode: 'insensitive' as const } } : {}),
+      ...(q
+          ? {
+              OR: [
+                // "BEL-0000012", "bel12" or "12" finds that order number; anything else matches the technical id.
+                ...(parseOrderNumber(q) !== null ? [{ orderNumber: parseOrderNumber(q) as number }] : []),
+                { id: { contains: q, mode: 'insensitive' as const } },
+              ],
+            }
+          : {}),
       ...(test === 'hide' ? { isTest: false } : test === 'only' ? { isTest: true } : {}),
     };
     const [rows, total, testCount] = await Promise.all([

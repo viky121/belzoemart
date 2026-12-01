@@ -100,13 +100,13 @@ export function OrderDetailScreen({ navigation, route }: RootScreenProps<'OrderD
             <View style={styles.flex}>
               <Pressable
                 onPress={() => {
-                  void Clipboard.setStringAsync(order.id);
-                  toast.show({ message: 'Order ID copied' });
+                  void Clipboard.setStringAsync(shortOrderId(order.id, order.orderNumber));
+                  toast.show({ message: 'Order number copied' });
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={`Order ${shortOrderId(order.id)}. Tap to copy the full id`}
+                accessibilityLabel={`Order ${shortOrderId(order.id, order.orderNumber)}. Tap to copy the order number`}
               >
-                <Text style={styles.orderId}>{shortOrderId(order.id)}</Text>
+                <Text style={styles.orderId}>{shortOrderId(order.id, order.orderNumber)}</Text>
               </Pressable>
               <Text style={styles.date}>Placed {formatDateTime(order.createdAt)}</Text>
             </View>

@@ -2,11 +2,13 @@
 
 import { useAdminData } from '../use-admin-page';
 import { formatInr } from '@/lib/catalogue-api';
+import { shortOrderId } from '@belzo/shared';
 import { GatewayStatusCard } from './gateway-status';
 
 interface Payment {
   id: string;
   orderId: string;
+  orderNumber?: number | null;
   provider: string;
   method: string | null;
   amount: number;
@@ -69,7 +71,7 @@ export default function AdminPaymentsPage() {
               {data.items.map((p) => (
                 <tr key={p.id}>
                   <td><strong>#{p.id.slice(0, 8).toUpperCase()}</strong></td>
-                  <td>#{p.orderId.slice(0, 8).toUpperCase()}</td>
+                  <td>{shortOrderId(p.orderId, p.orderNumber)}</td>
                   <td>{p.provider}</td>
                   <td>{p.method ?? '—'}</td>
                   <td>{formatInr(p.amount)}</td>
