@@ -30,7 +30,7 @@ import {
 import { computeFingerprint, getOrCreateAttempt, settleAttempt } from '../checkout-attempt';
 import { handlePaymentOutcome } from '../payment-outcome';
 import { PickupSelector } from '../components/PickupSelector';
-import { usePickupInfo, usePreview } from '../hooks';
+import { useDeliveryEstimateLine, usePickupInfo, usePreview } from '../hooks';
 
 type ConfirmationParams = {
   orderId: string;
@@ -67,6 +67,7 @@ export function CheckoutScreen({ navigation, route }: RootScreenProps<'Checkout'
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const pickupQuery = usePickupInfo();
+  const deliveryTime = useDeliveryEstimateLine();
   const pickupInfo = pickupQuery.data ?? null;
   const pickupOffered = Boolean(pickupInfo?.enabled && (pickupInfo.days?.length ?? 0) > 0);
   // If the shop switched pickup off, the choice falls back to home delivery; a slot that is no longer on offer
@@ -191,7 +192,7 @@ export function CheckoutScreen({ navigation, route }: RootScreenProps<'Checkout'
     return (
       <Screen scroll padded>
         {pickupOffered && pickupInfo ? (
-          <PickupSelector info={pickupInfo} fulfilment={fulfilment} onFulfilment={setFulfilment} slotStart={slotStart} onSlot={setSlotStart} deliveryPrice="" />
+          <PickupSelector info={pickupInfo} fulfilment={fulfilment} onFulfilment={setFulfilment} slotStart={slotStart} onSlot={setSlotStart} deliveryPrice="" deliveryTime={deliveryTime} />
         ) : null}
         <EmptyState
           icon="map-marker-plus-outline"
@@ -257,6 +258,7 @@ export function CheckoutScreen({ navigation, route }: RootScreenProps<'Checkout'
             onFulfilment={setFulfilment}
             slotStart={slotStart}
             onSlot={setSlotStart}
+            deliveryTime={deliveryTime}
             deliveryPrice={pickupMode || shipping === null ? '' : shipping === 0 ? 'Free' : formatInr(shipping)}
           />
         ) : (
@@ -266,7 +268,7 @@ export function CheckoutScreen({ navigation, route }: RootScreenProps<'Checkout'
             </View>
             <View style={styles.addrText}>
               <Text style={styles.methodTitle}>Standard Delivery</Text>
-              <Text style={styles.addrLine}>Delivery in 3–5 days</Text>
+              <Text style={styles.addrLine}>{deliveryTime}</Text>
             </View>
             <Text style={styles.methodPrice}>
               {shipping === null ? '' : shipping === 0 ? 'Free' : formatInr(shipping)}

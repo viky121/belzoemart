@@ -32,7 +32,8 @@ const INVOICE_FIELDS: { key: string; label: string; type: 'text' | 'textarea'; p
   { key: 'store.invoiceTerms', label: 'Invoice terms / return note', type: 'textarea' },
 ];
 
-const EDITABLE: { key: string; label: string; type: 'text' | 'number' | 'bool'; paise?: boolean }[] = [
+const EDITABLE: { key: string; label: string; type: 'text' | 'number' | 'bool'; paise?: boolean; placeholder?: string }[] = [
+  { key: 'shipping.deliveryEstimate', label: 'Home delivery time shown in the app (e.g. 3–5 days)', type: 'text', placeholder: '3–5 days' },
   { key: 'shipping.freeThresholdPaise', label: 'Free-shipping threshold (paise)', type: 'number', paise: true },
   { key: 'shipping.flatPaise', label: 'Flat shipping (paise)', type: 'number', paise: true },
   { key: 'shipping.pickupPincode', label: 'Pickup PIN code', type: 'text' },
@@ -229,6 +230,8 @@ export default function AdminSettingsPage() {
                 <input
                   type={f.type === 'number' ? 'number' : 'text'}
                   defaultValue={current === undefined || current === null ? '' : String(current)}
+                  placeholder={f.placeholder}
+                  maxLength={f.key === 'shipping.deliveryEstimate' ? 40 : undefined}
                   onBlur={(e) => {
                     // Skip no-op saves (avoids audit noise and overwriting with an unchanged value).
                     if (e.target.value === String(current ?? '')) return;

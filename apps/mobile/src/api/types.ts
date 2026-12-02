@@ -101,6 +101,8 @@ export interface PublicSettings {
   mobileHome?: unknown;
   /** True when the admin has set up server-side tracking, so the app should send its events (absent on older API versions). */
   appTracking?: boolean;
+  /** Home delivery time set by the shop, e.g. "3–5 days". Absent on older API versions (the app then says 3–5 days). */
+  deliveryEstimate?: string;
 }
 
 export interface OrderListItem {

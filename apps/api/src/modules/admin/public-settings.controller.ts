@@ -1,8 +1,10 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
+  DELIVERY_ESTIMATE_KEY,
   MOBILE_HOME_KEY,
   homeSectionSchema,
+  sanitizeDeliveryEstimate,
   sanitizeHomeContent,
   sanitizeHomeLayout,
   sanitizeMobileHome,
@@ -44,8 +46,10 @@ export class PublicSettingsController {
     tracking: TrackingConfig;
     /** True when the mobile app should send its events to POST /tracking/events (an ID and a server-side secret are set). */
     appTracking: boolean;
+    /** Home delivery time the shop promises, e.g. "3–5 days" (Admin → Settings → Orders & delivery). */
+    deliveryEstimate: string;
   }> {
-    const [theme, emartHome, classicHome, footer, sections, mobileHome, homeLayout, tracking, serverTracking] = await Promise.all([
+    const [theme, emartHome, classicHome, footer, sections, mobileHome, homeLayout, tracking, serverTracking, deliveryEstimate] = await Promise.all([
       this.settings.get<string>('theme'),
       this.settings.get<unknown>('home_content'),
       this.settings.get<unknown>('home_content.classic'),
@@ -55,6 +59,7 @@ export class PublicSettingsController {
       this.settings.get<unknown>('home.layout'),
       this.settings.get<unknown>(TRACKING_SETTING_KEY),
       this.settings.get<unknown>(SERVER_TRACKING_KEY),
+      this.settings.get<unknown>(DELIVERY_ESTIMATE_KEY),
     ]);
     // Per-section sanitize: drop invalid entries, keep valid ones (with zod
     // defaults applied), cap at 24. Return null only when nothing valid remains
@@ -81,6 +86,7 @@ export class PublicSettingsController {
       // Only validated IDs are served; the web builds the loader code from them.
       tracking: sanitizeTracking(tracking),
       appTracking: appTrackingEnabled(serverTrackingReady(sanitizeTracking(tracking), serverTracking)),
+      deliveryEstimate: sanitizeDeliveryEstimate(deliveryEstimate),
     };
   }
 

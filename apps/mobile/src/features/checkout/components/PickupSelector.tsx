@@ -14,13 +14,15 @@ interface Props {
   onSlot: (startIso: string) => void;
   /** Right-hand price of home delivery ("Free", "₹40"), '' while unknown. */
   deliveryPrice: string;
+  /** "Delivery in 3–5 days": the admin-set delivery time. */
+  deliveryTime: string;
 }
 
 /**
  * Checkout: Home delivery or Self pickup. With Self pickup it shows the shop address and the shop's note, then
  * the days and time slots to choose from. Home delivery stays the normal choice and shows nothing extra.
  */
-export function PickupSelector({ info, fulfilment, onFulfilment, slotStart, onSlot, deliveryPrice }: Props) {
+export function PickupSelector({ info, fulfilment, onFulfilment, slotStart, onSlot, deliveryPrice, deliveryTime }: Props) {
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   const pickup = fulfilment === 'pickup';
   const activeDate = pickedDay && info.days.some((d) => d.date === pickedDay) ? pickedDay : pickupDayOfSlot(info.days, slotStart);
@@ -32,7 +34,7 @@ export function PickupSelector({ info, fulfilment, onFulfilment, slotStart, onSl
       <View style={[styles.card, styles.methods]}>
         <RadioRow
           label="Home delivery"
-          description={`Delivery in 3–5 days${deliveryPrice ? ` · ${deliveryPrice}` : ''}`}
+          description={`${deliveryTime}${deliveryPrice ? ` · ${deliveryPrice}` : ''}`}
           selected={!pickup}
           onPress={() => onFulfilment('delivery')}
         />

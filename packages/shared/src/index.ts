@@ -34,3 +34,4 @@ export * from './pickup';
 export * from './tracking';
 export * from './payment-status';
 export * from './admin-alerts';
+export * from './delivery-estimate';
