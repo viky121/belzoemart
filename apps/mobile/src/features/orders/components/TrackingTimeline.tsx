@@ -6,10 +6,12 @@ import { theme } from '@/theme';
 
 export interface TrackingTimelineProps {
   tracking: ReconciledTracking;
+  /** The delivery time the shop promised (admin setting); shown instead of a courier's estimated date. */
+  deliveryTime?: string;
 }
 
 /** Shipment tracking (design §11 OrderDetail): courier, AWB, events newest-first. */
-export function TrackingTimeline({ tracking }: TrackingTimelineProps) {
+export function TrackingTimeline({ tracking, deliveryTime }: TrackingTimelineProps) {
   if (tracking.shipments.length === 0) {
     return <Text style={styles.pending}>Your order will be shipped soon.</Text>;
   }
@@ -26,7 +28,9 @@ export function TrackingTimeline({ tracking }: TrackingTimelineProps) {
               <Text style={styles.link}>Track on courier site</Text>
             </Pressable>
           ) : null}
-          {s.estimatedDelivery ? (
+          {deliveryTime ? (
+            <Text style={styles.eta}>Delivery time: {deliveryTime}</Text>
+          ) : s.estimatedDelivery ? (
             <Text style={styles.eta}>Estimated delivery: {formatDateTime(s.estimatedDelivery)}</Text>
           ) : null}
           <View style={styles.events}>

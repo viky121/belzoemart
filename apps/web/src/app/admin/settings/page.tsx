@@ -33,7 +33,7 @@ const INVOICE_FIELDS: { key: string; label: string; type: 'text' | 'textarea'; p
 ];
 
 const EDITABLE: { key: string; label: string; type: 'text' | 'number' | 'bool'; paise?: boolean; placeholder?: string }[] = [
-  { key: 'shipping.deliveryEstimate', label: 'Home delivery time shown in the app (e.g. 3–5 days)', type: 'text', placeholder: '3–5 days' },
+  { key: 'shipping.deliveryEstimate', label: 'Home delivery time shown in the app (writes “Delivery in …” unless the text already says “delivery”, e.g. Same Day Delivery)', type: 'text', placeholder: '3–5 days or Same Day Delivery' },
   { key: 'shipping.freeThresholdPaise', label: 'Free-shipping threshold (paise)', type: 'number', paise: true },
   { key: 'shipping.flatPaise', label: 'Flat shipping (paise)', type: 'number', paise: true },
   { key: 'shipping.pickupPincode', label: 'Pickup PIN code', type: 'text' },

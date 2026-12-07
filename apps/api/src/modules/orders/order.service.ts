@@ -1,11 +1,13 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import {
+  DELIVERY_ESTIMATE_KEY,
   UNDELIVERABLE_CANCEL_REASON,
   canCustomerCancel,
   canSystemCancel,
   canTransition,
   parseOrderNumber,
   reconcileTracking,
+  sanitizeDeliveryEstimate,
   type OrderStatus,
 } from '@belzo/shared';
 import { PrismaService } from '../../common/prisma/prisma.service';
@@ -16,6 +18,7 @@ import { InventoryService } from '../catalogue/inventory.service';
 import { PaymentService } from '../checkout/payment.service';
 import { CartService } from '../cart/cart.service';
 import { FulfilmentService } from './fulfilment.service';
+import { SettingsService } from '../admin/settings.service';
 import { notifyOrderStatus } from './order-events';
 
 /**
@@ -52,7 +55,14 @@ export class OrderService {
     private readonly cart: CartService,
     private readonly fulfilment: FulfilmentService,
     private readonly queue: QueueService,
+    @Optional() private readonly settings?: SettingsService,
   ) {}
+
+  /** The delivery time the shop shows (Admin → Settings → Orders & delivery); a safe default when unset. */
+  private async deliveryEstimateText(): Promise<string> {
+    const raw = await this.settings?.get(DELIVERY_ESTIMATE_KEY).catch(() => null);
+    return sanitizeDeliveryEstimate(raw);
+  }
 
   /** Resolve display image, slug, returnability and variant attributes for a set of variant ids. */
   private async productMetaForVariants(variantIds: string[]): Promise<
@@ -98,9 +108,10 @@ export class OrderService {
     });
     if (!order) throw new NotFoundException('Order not found');
     if (order.customerId !== customerId) throw new ForbiddenException('Not your order'); // IDOR (SECURITY-08)
-    const [meta, addr] = await Promise.all([
+    const [meta, addr, deliveryEstimate] = await Promise.all([
       this.productMetaForVariants(order.items.map((i) => i.variantId)),
       this.prisma.address.findUnique({ where: { id: order.addressId } }),
+      this.deliveryEstimateText(),
     ]);
     const address =
       addr && addr.customerId === customerId
@@ -120,6 +131,7 @@ export class OrderService {
     void _isTest;
     return {
       ...customerOrder,
+      deliveryEstimate,
       address,
       items: order.items.map((i) => {
         const m = meta.get(i.variantId);
@@ -167,15 +179,17 @@ export class OrderService {
       },
     });
     if (!order) throw new NotFoundException('Order not found');
-    const [meta, customer, addr] = await Promise.all([
+    const [meta, customer, addr, deliveryEstimate] = await Promise.all([
       this.productMetaForVariants(order.items.map((i) => i.variantId)),
       this.prisma.customer.findUnique({ where: { id: order.customerId } }),
       this.prisma.address.findUnique({ where: { id: order.addressId } }),
+      this.deliveryEstimateText(),
     ]);
     const tracking = reconcileTracking({ order, shipments: order.shipments });
     const shipmentStatus = new Map(tracking.shipments.map((s) => [s.id, s.status]));
     return {
       ...order,
+      deliveryEstimate,
       customer: customer
         ? {
             id: customer.id,

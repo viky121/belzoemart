@@ -96,6 +96,7 @@ interface AdminReturn {
 interface AdminOrderDetail {
   id: string;
   orderNumber?: number;
+  deliveryEstimate?: string;
   isTest?: boolean;
   status: string;
   fulfilment?: 'delivery' | 'pickup';
@@ -462,9 +463,11 @@ export default function AdminOrderDetailPage() {
                 <div className="aod-row"><span>Courier</span><strong>{s.courier ?? '—'}</strong></div>
                 <div className="aod-row"><span>AWB</span><code className="aod-mono">{s.awb ?? '—'}</code></div>
                 <div className="aod-row"><span>Status</span><strong>{s.statusLabel}</strong></div>
-                {s.estimatedDelivery && (
+                {order.deliveryEstimate ? (
+                  <div className="aod-row"><span>Delivery time</span><strong>{order.deliveryEstimate}</strong></div>
+                ) : s.estimatedDelivery ? (
                   <div className="aod-row"><span>Est. delivery</span><strong>{fmtDate(s.estimatedDelivery)}</strong></div>
-                )}
+                ) : null}
               </div>
               {s.events.length > 0 && (
                 <ul className="aod-timeline">

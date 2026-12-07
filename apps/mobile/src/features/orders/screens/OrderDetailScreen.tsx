@@ -123,7 +123,7 @@ export function OrderDetailScreen({ navigation, route }: RootScreenProps<'OrderD
 
         {isPickup ? null : (
           <Section title="Tracking">
-            <TrackingTimeline tracking={order.tracking} />
+            <TrackingTimeline tracking={order.tracking} deliveryTime={order.deliveryEstimate} />
           </Section>
         )}
 

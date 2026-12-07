@@ -329,7 +329,10 @@ export function TrackingCard({ order }: { order: OrderDetail }) {
       ) : (
         shipments.map((s, idx) => {
           const badge = statusBadge(s.status);
-          const eta = s.status !== 'delivered' && !terminal ? formatDate(s.estimatedDelivery) : null;
+          // The shop's own delivery promise (admin setting) is what the customer was told; the courier's
+          // estimated date may differ (or be a placeholder), so only use it when no promise is set.
+          const promise = order.deliveryEstimate?.trim() || '';
+          const eta = promise || (s.status !== 'delivered' && !terminal ? formatDate(s.estimatedDelivery) : null);
           return (
             <div key={s.id} className="od-ship">
               {shipments.length > 1 && <h3 className="od-ship__title">Package {idx + 1}</h3>}
@@ -358,7 +361,7 @@ export function TrackingCard({ order }: { order: OrderDetail }) {
                 </div>
                 {eta && (
                   <div>
-                    <dt>Estimated delivery</dt>
+                    <dt>{promise ? 'Delivery time' : 'Estimated delivery'}</dt>
                     <dd>{eta}</dd>
                   </div>
                 )}

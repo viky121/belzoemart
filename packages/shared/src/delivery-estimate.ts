@@ -1,6 +1,7 @@
 /**
  * How long home delivery takes, as the shop promises it to customers ("3–5 days"). The admin edits this text in
- * Settings; the app shows it as "Delivery in <text>".
+ * Settings. The app shows it as "Delivery in <text>" unless the text already says "delivery" ("Same Day
+ * Delivery" is shown as it is, not as "Delivery in Same Day Delivery").
  */
 export const DELIVERY_ESTIMATE_KEY = 'shipping.deliveryEstimate';
 /** Shown until the admin saves their own (and whenever the saved text is empty). */
@@ -14,7 +15,13 @@ export function sanitizeDeliveryEstimate(raw: unknown): string {
   return text || DEFAULT_DELIVERY_ESTIMATE;
 }
 
-/** "Delivery in 3–5 days". */
+/**
+ * The line the app prints:
+ *   "3–5 days"          -> "Delivery in 3–5 days"
+ *   "Same Day Delivery" -> "Same Day Delivery" (no doubled word)
+ */
 export function deliveryEstimateLine(estimate: unknown): string {
-  return `Delivery in ${sanitizeDeliveryEstimate(estimate)}`;
+  const text = sanitizeDeliveryEstimate(estimate);
+  if (/delivery/i.test(text)) return text;
+  return `Delivery in ${text}`;
 }

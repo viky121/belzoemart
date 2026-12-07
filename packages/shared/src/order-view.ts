@@ -78,6 +78,8 @@ export interface OrderDetail extends OrderMoneySnapshot {
   id: string;
   /** Running number shown to people as BEL-0000001. */
   orderNumber?: number;
+  /** The shop's delivery promise (Admin → Settings → Shipping), e.g. "Same Day Delivery". */
+  deliveryEstimate?: string;
   status: OrderStatus;
   /** 'pickup' = the customer collects it from the shop. Missing = home delivery. */
   fulfilment?: FulfilmentMethod;
