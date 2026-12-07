@@ -7,6 +7,8 @@ import { EmartHeader } from '@/components/emart-header';
 import { EmartFooter } from '@/components/emart-footer';
 import { Toaster } from '@/components/toaster';
 import { MobileAppShell } from '@/components/mobile-app-shell';
+import { AppInstallBanner } from '@/components/app-install-banner';
+import { PlayStoreLink } from '@/components/play-store-link';
 import { ProfilePrompt } from '@/components/profile-prompt';
 import { getSiteContent } from '@/lib/site-content';
 import { apiFetch } from '@/lib/api-client';
@@ -35,6 +37,8 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
 
   return (
     <div className="theme-root" data-theme={theme}>
+      {/* Android phones only: suggests the Google Play app (closable). */}
+      <AppInstallBanner />
       {theme === 'emart' ? (
         <EmartHeader categories={categories} />
       ) : (
@@ -94,6 +98,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             <img src="/belzo-logo.png" alt={t.brand} />
           </span>
           <p>Shop smart, live better — quality products delivered across India. 🇮🇳</p>
+          <PlayStoreLink />
         </div>
         <div className="footer-cols">
           <div className="footer-col">

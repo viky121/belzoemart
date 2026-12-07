@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { DEFAULT_FOOTER, type FooterContent } from '@/lib/site-content';
 import { footerColumn } from '@/lib/cms-links';
+import { PlayStoreLink } from './play-store-link';
 
 /**
  * eMart storefront footer — content (description, support, social, newsletter) is admin-editable.
@@ -39,6 +40,7 @@ export function EmartFooter({
               </a>
             ))}
           </div>
+          <PlayStoreLink />
         </div>
 
         <div className="em-footer__col">

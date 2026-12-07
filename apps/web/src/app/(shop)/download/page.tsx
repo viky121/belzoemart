@@ -1,5 +1,6 @@
 import { promises as fs } from 'fs';
 import path from 'path';
+import { PlayStoreLink } from '@/components/play-store-link';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,9 @@ export default async function DownloadPage() {
     <section className="cms-page" data-testid="download-page">
       <h1>Belzo eMart for Android</h1>
       <p>Shop faster with the Belzo eMart app: your cart, orders and offers in one place.</p>
+      <p>
+        <PlayStoreLink />
+      </p>
       {ready && info ? (
         <>
           <p>

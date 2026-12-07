@@ -8295,3 +8295,66 @@ a.offer-banner:hover {
   text-decoration: none;
 }
 .od-head__paynow:hover { filter: brightness(1.07); }
+
+/* ---- Google Play badge (footer) and the "get the app" bar for Android phones ---- */
+.play-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 6px 12px 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+  line-height: 1.1;
+}
+.play-badge:hover { border-color: #fff; }
+.play-badge__text { display: flex; flex-direction: column; text-align: left; }
+.play-badge__text small { font-size: 0.55rem; letter-spacing: 0.06em; color: #d1d5db; }
+.play-badge__text strong { font-size: 0.95rem; font-weight: 600; }
+.footer-brand .play-badge { margin-left: auto; margin-top: 0; }
+@media (max-width: 700px) { .footer-brand .play-badge { margin-left: 0; } }
+.app-banner {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.app-banner__close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.app-banner__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; overflow: hidden; border: 1px solid #e5e7eb; }
+.app-banner__icon img { width: 100%; height: 100%; object-fit: contain; }
+.app-banner__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.app-banner__text strong { font-size: 0.9rem; color: #111827; }
+.app-banner__text small { font-size: 0.72rem; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-banner__cta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #0f766e;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
