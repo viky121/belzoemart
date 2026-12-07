@@ -848,6 +848,20 @@ model Notification {
   @@map("notifications")
 }
 
+/// A phone that receives the customer's order updates as push notifications (Expo push token).
+/// One token belongs to one customer at a time: a new login on the same phone moves it.
+model PushDevice {
+  id         String   @id @default(uuid())
+  customerId String
+  token      String   @unique
+  platform   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([customerId])
+  @@map("push_devices")
+}
+
 model CmsPage {
   id        String   @id @default(uuid())
   slug      String   @unique

@@ -85,9 +85,19 @@ export class NotificationService {
       data: { customerId: input.customerId, type: input.type, title: tpl.title, body: tpl.body },
     });
 
-    const tasks: Promise<unknown>[] = [
-      this.push.send({ customerId: input.customerId, title: tpl.title, body: tpl.body }),
-    ];
+    const tasks: Promise<unknown>[] = [];
+    // Phone notifications only for order updates (not the welcome or cart reminders); a tap opens the order.
+    if (input.type.startsWith('order.')) {
+      const orderId = input.data?.orderId;
+      tasks.push(
+        this.push.send({
+          customerId: input.customerId,
+          title: tpl.title,
+          body: tpl.body,
+          data: { type: input.type, ...(orderId ? { orderId } : {}) },
+        }),
+      );
+    }
     if (input.contact?.email) {
       const mail = input.email ?? { subject: tpl.title, html: `<p>${tpl.body}</p>` };
       tasks.push(

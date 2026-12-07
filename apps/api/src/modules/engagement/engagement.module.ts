@@ -9,6 +9,7 @@ import { QnaService } from './qna.service';
 import { NotificationService } from './notification.service';
 import { CmsService } from './cms.service';
 import { AbandonedCartService } from './abandoned-cart.service';
+import { PushDeviceService } from './push-device.service';
 import { EngagementController } from './engagement.controller';
 import { PublicEngagementController } from './public-engagement.controller';
 import { AdminEngagementController } from './admin-engagement.controller';
@@ -30,6 +31,7 @@ import { AdminEngagementController } from './admin-engagement.controller';
     NotificationService,
     CmsService,
     AbandonedCartService,
+    PushDeviceService,
   ],
   exports: [WalletService],
 })

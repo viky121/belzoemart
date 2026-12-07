@@ -155,7 +155,20 @@ async function setSession(tokens: {
   generation++;
 }
 
+/** Work to finish while the customer is still signed in (e.g. removing this phone's push token). */
+const beforeLogout = new Set<() => Promise<void>>();
+function onBeforeLogout(fn: () => Promise<void>): () => void {
+  beforeLogout.add(fn);
+  return () => {
+    beforeLogout.delete(fn);
+  };
+}
 async function logout(): Promise<void> {
+  // Best effort and capped at 5 s: logging out must never hang on these.
+  await Promise.race([
+    Promise.allSettled(Array.from(beforeLogout).map((fn) => fn())),
+    new Promise((resolve) => setTimeout(resolve, 5_000)),
+  ]);
   const rt = await secure.getRefreshToken();
   if (rt) {
     try {
@@ -179,6 +192,7 @@ export const tokenManager = {
   setSession,
   expireSession,
   logout,
+  onBeforeLogout,
   /** True when a refresh request is currently in flight. */
   isRefreshing: () => inflight !== null,
 };

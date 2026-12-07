@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { reportError } from '@/lib/firebase';
 import { logger } from '@/lib/logger';
 import { theme } from '@/theme';
 import { Button } from '@/ui/Button';
@@ -25,6 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
     logger.error('render error', error, info.componentStack);
+    reportError(error, `render error${info.componentStack ? `: ${info.componentStack.slice(0, 400)}` : ''}`);
   }
 
   private reset = () => {

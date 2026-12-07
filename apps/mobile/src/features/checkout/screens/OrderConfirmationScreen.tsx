@@ -104,8 +104,8 @@ export function OrderConfirmationScreen({ navigation, route }: RootScreenProps<'
   // Ad trackers: a sale counts once the order is paid, or placed as Cash on Delivery. The server checks the
   // order is this customer's and counts each order once.
   useEffect(() => {
-    if (view === 'confirmed' || view === 'cod') trackPurchase(orderId);
-  }, [view, orderId]);
+    if (view === 'confirmed' || view === 'cod') trackPurchase(orderId, order?.grandTotal);
+  }, [view, orderId, order?.grandTotal]);
   const stuck = view === 'awaiting' && notice !== 'payment_incomplete' && updateCount >= MAX_POLLS;
   const canPayAgain = (view === 'payfailed' || (view === 'awaiting' && (notice === 'payment_incomplete' || stuck))) && provider !== 'cod';
   const copy = stuck

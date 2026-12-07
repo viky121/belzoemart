@@ -57,6 +57,8 @@ export class DataRequestService {
     await this.prisma.$transaction(async (tx) => {
       await tx.dataRequest.update({ where: { id: dataRequestId }, data: { status: 'processing' } });
       await tx.address.deleteMany({ where: { customerId: req.customerId } });
+      // No more phone notifications to a deleted account.
+      await tx.pushDevice.deleteMany({ where: { customerId: req.customerId } });
       await tx.customer.update({
         where: { id: req.customerId },
         data: {

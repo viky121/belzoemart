@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 import type { TrackingEventInput, TrackingItem } from '@belzo/shared';
 import { apiRequest } from '@/api/client';
 import type { PublicSettings } from '@/api/types';
+import { logAnalyticsEvent } from '@/lib/firebase';
 
 /**
  * Ad / analytics events for Google Analytics and Meta (Facebook). The app cannot run their browser scripts, so
@@ -69,25 +70,46 @@ function send(event: Omit<TrackingEventInput, 'clientId'>): void {
 /** Prices are paise, as everywhere in the app. */
 export type TrackedItem = TrackingItem;
 
+/** The same event for Firebase Analytics (Google Analytics 4 format: rupees, INR). */
+function firebaseItemsEvent(name: string, items: TrackedItem[]): void {
+  const lines = items.slice(0, 50);
+  const value = lines.reduce((sum, i) => sum + i.price * i.quantity, 0) / 100;
+  logAnalyticsEvent(name, {
+    currency: 'INR',
+    value,
+    items: lines.map((i) => ({ item_id: i.id, item_name: i.name, price: i.price / 100, quantity: i.quantity })),
+  });
+}
+
 export function trackViewItem(item: TrackedItem): void {
   send({ event: 'view_item', items: [item] });
+  firebaseItemsEvent('view_item', [item]);
 }
 
 export function trackAddToCart(items: TrackedItem[]): void {
-  if (items.length > 0) send({ event: 'add_to_cart', items: items.slice(0, 50) });
+  if (items.length === 0) return;
+  send({ event: 'add_to_cart', items: items.slice(0, 50) });
+  firebaseItemsEvent('add_to_cart', items);
 }
 
 export function trackBeginCheckout(items: TrackedItem[]): void {
-  if (items.length > 0) send({ event: 'begin_checkout', items: items.slice(0, 50) });
+  if (items.length === 0) return;
+  send({ event: 'begin_checkout', items: items.slice(0, 50) });
+  firebaseItemsEvent('begin_checkout', items);
 }
 
 const purchasesSent = new Set<string>();
 
 /** A sale: the order id only. The server checks the order is the customer's and reads the amount itself. */
-export function trackPurchase(orderId: string): void {
+export function trackPurchase(orderId: string, grandTotalPaise?: number): void {
   if (!orderId || purchasesSent.has(orderId)) return;
   purchasesSent.add(orderId);
   send({ event: 'purchase', orderId });
+  logAnalyticsEvent('purchase', {
+    transaction_id: orderId,
+    currency: 'INR',
+    ...(typeof grandTotalPaise === 'number' ? { value: grandTotalPaise / 100 } : {}),
+  });
 }
 
 /** Test-only: forget cached state. */

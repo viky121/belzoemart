@@ -63,8 +63,10 @@ describe('app.config buildConfig', () => {
     expect(pluginNames(PROD)).toEqual([
       'expo-splash-screen',
       'expo-secure-store',
+      'expo-build-properties',
       './plugins/with-optional-hardware-features',
       'expo-image-picker',
+      'expo-notifications',
     ]);
   });
 

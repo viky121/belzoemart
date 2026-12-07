@@ -33,6 +33,8 @@ export interface PushMessage {
   customerId: string;
   title: string;
   body: string;
+  /** Sent along to the app, e.g. { orderId } so a tap opens that order. */
+  data?: Record<string, string>;
 }
 export interface PushProvider {
   send(msg: PushMessage): Promise<{ messageId: string }>;

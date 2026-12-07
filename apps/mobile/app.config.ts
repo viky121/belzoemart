@@ -1,3 +1,5 @@
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { existsSync } = require('fs') as { existsSync: (path: string) => boolean };
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 /**
@@ -56,6 +58,7 @@ export function buildConfig(env: BuildEnv): ExpoConfig {
     (env.EXPO_PUBLIC_API_BASE_URL ?? (isProd ? '' : DEV_DEFAULT_API)).trim().replace(/\/+$/, ''),
     isProd,
   );
+  const googleServicesFile = env.GOOGLE_SERVICES_JSON?.trim() || undefined;
   const cleartextHosts = isProd
     ? []
     : uniq([
@@ -75,7 +78,7 @@ export function buildConfig(env: BuildEnv): ExpoConfig {
   return {
     name: isProd ? 'Belzo eMart' : 'Belzo eMart (Dev)',
     slug: 'belzo-emart',
-    version: '0.1.21',
+    version: '0.1.22',
     orientation: 'portrait',
     scheme: isProd ? 'belzoemart' : 'belzoemart-dev',
     userInterfaceStyle: 'light',
@@ -94,6 +97,8 @@ export function buildConfig(env: BuildEnv): ExpoConfig {
       },
       allowBackup: false,
       blockedPermissions: ['android.permission.RECORD_AUDIO'],
+      // Firebase (Analytics, Crashlytics, push via FCM). EAS passes the file as a secret file variable.
+      ...(googleServicesFile ? { googleServicesFile } : {}),
     },
     plugins: [
       [
@@ -105,6 +110,18 @@ export function buildConfig(env: BuildEnv): ExpoConfig {
         },
       ],
       ['expo-secure-store', { configureAndroidBackup: true }],
+      // Release builds: R8 shrinks and obfuscates the Java/Kotlin code (Google Play "DEX code optimisation").
+      // The keep rule is the one react-native-svg asks for; other libraries ship their own rules.
+      [
+        'expo-build-properties',
+        {
+          android: {
+            enableMinifyInReleaseBuilds: true,
+            enableShrinkResourcesInReleaseBuilds: true,
+            extraProguardRules: '-keep public class com.horcrux.svg.** { *; }',
+          },
+        },
+      ],
       // Keeps Google Play from hiding the app on phones without these optional features (see the plugin).
       './plugins/with-optional-hardware-features',
       [
@@ -115,6 +132,18 @@ export function buildConfig(env: BuildEnv): ExpoConfig {
           microphonePermission: false,
         },
       ],
+      // Order updates as phone notifications (sent from our API through Expo's push service and FCM).
+      [
+        'expo-notifications',
+        {
+          icon: './assets/brand/notification-icon.png',
+          color: '#0f766e',
+          defaultChannel: 'orders',
+        },
+      ],
+      // Firebase Analytics + Crashlytics: only when google-services.json is available (tests and local
+      // config checks run without it).
+      ...(googleServicesFile ? ['@react-native-firebase/app', '@react-native-firebase/crashlytics'] : []),
       ...(isProd
         ? []
         : [['./plugins/with-network-security-config', { cleartextHosts }] as [string, unknown]]),
@@ -132,4 +161,10 @@ export function buildConfig(env: BuildEnv): ExpoConfig {
   };
 }
 
-export default (_ctx: ConfigContext): ExpoConfig => buildConfig(process.env);
+/** EAS gives the secret file's path in GOOGLE_SERVICES_JSON; locally the file sits next to this config. */
+function googleServicesPath(env: BuildEnv): string | undefined {
+  if (env.GOOGLE_SERVICES_JSON?.trim()) return env.GOOGLE_SERVICES_JSON.trim();
+  return existsSync('./google-services.json') ? './google-services.json' : undefined;
+}
+export default (_ctx: ConfigContext): ExpoConfig =>
+  buildConfig({ ...process.env, GOOGLE_SERVICES_JSON: googleServicesPath(process.env) });

@@ -12,6 +12,7 @@ import { ReviewService } from './review.service';
 import { QnaService } from './qna.service';
 import { NotificationService } from './notification.service';
 import { CmsService } from './cms.service';
+import { EXPO_PUSH_TOKEN_RE, PushDeviceService } from './push-device.service';
 
 const reviewSchema = z.object({
   productId: z.string().uuid(),
@@ -30,6 +31,11 @@ class WishlistDto extends createZodDto(wishlistSchema) {}
 
 const markReadSchema = z.object({ ids: z.array(z.string().uuid()).max(100) });
 class MarkReadDto extends createZodDto(markReadSchema) {}
+const pushDeviceSchema = z.object({
+  token: z.string().trim().max(200).regex(EXPO_PUSH_TOKEN_RE, 'Not an Expo push token'),
+  platform: z.enum(['android', 'ios']),
+});
+class PushDeviceDto extends createZodDto(pushDeviceSchema) {}
 
 /**
  * Customer engagement endpoints (FR-3.8-3.10, FR-6). Authenticated; scoped to
@@ -46,6 +52,7 @@ export class EngagementController {
     private readonly reviews: ReviewService,
     private readonly qna: QnaService,
     private readonly notifications: NotificationService,
+    private readonly pushDevices: PushDeviceService,
   ) {}
 
   // Wishlist
@@ -100,5 +107,17 @@ export class EngagementController {
   @Post('notifications/read')
   markRead(@CurrentUser() user: JwtPrincipal, @Body() dto: MarkReadDto) {
     return this.notifications.markRead(user.sub, dto.ids);
+  }
+
+  // Phone notifications: the app registers its Expo push token after login and removes it on logout.
+  @Post('me/push-devices')
+  registerPushDevice(@CurrentUser() user: JwtPrincipal, @Body() dto: PushDeviceDto) {
+    return this.pushDevices.register(user.sub, dto.token, dto.platform);
+  }
+
+  @Delete('me/push-devices/:token')
+  unregisterPushDevice(@CurrentUser() user: JwtPrincipal, @Param('token') token: string) {
+    if (!EXPO_PUSH_TOKEN_RE.test(token)) return { removed: 0 };
+    return this.pushDevices.unregister(user.sub, token);
   }
 }

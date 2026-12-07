@@ -52,6 +52,7 @@ function makeFake() {
       ),
     },
     address: { deleteMany: jest.fn(async () => ({ count: 1 })) },
+    pushDevice: { deleteMany: jest.fn(async () => ({ count: 0 })) },
     customer: {
       update: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
         Object.assign(customer, data);
