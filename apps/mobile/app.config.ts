@@ -96,7 +96,14 @@ export function buildConfig(env: BuildEnv): ExpoConfig {
         backgroundColor: '#ffffff',
       },
       allowBackup: false,
-      blockedPermissions: ['android.permission.RECORD_AUDIO'],
+      // No advertising ID: Firebase Analytics adds these, but the app does not use ads (Play "Advertising ID" = No).
+      // firebase.json also turns off advertising-ID collection in Analytics itself.
+      blockedPermissions: [
+        'android.permission.RECORD_AUDIO',
+        'com.google.android.gms.permission.AD_ID',
+        'android.permission.ACCESS_ADSERVICES_AD_ID',
+        'android.permission.ACCESS_ADSERVICES_ATTRIBUTION',
+      ],
       // Firebase (Analytics, Crashlytics, push via FCM). EAS passes the file as a secret file variable.
       ...(googleServicesFile ? { googleServicesFile } : {}),
     },
